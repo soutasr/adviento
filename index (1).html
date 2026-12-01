@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adviento de mi amor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno y juguetón, regalo hecho a mano para una pareja
+   IDEA: un calendario de adviento de puertas de cartón bajo la nieve, cada una con su sorpresa
+   PICTURE: la rejilla de 24 puertas es el dibujo; nieve cayendo detrás
+   COLOUR and TYPE: verde abeto profundo, puertas rojas y crema, acento dorado; Grandstander + Nunito
+   LAYOUT: título corto arriba, rejilla grande, ventana modal para cada sorpresa */
+:root{color-scheme:light dark;--bg:light-dark(#14432f,#0b2a1e);--bg2:light-dark(#1c5a40,#123a2a);--ink:#f6f1e6;--red:#c8323a;--red2:#a3242c;--cream:#f3e6cc;--cream2:#dfcda9;--gold:#f0c24b;--card:light-dark(#fffaf0,#1b2620);--cardink:light-dark(#1d2a22,#eef0e8);--muted:light-dark(#5b6a5f,#a9b5ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg));background-attachment:fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,14px) 48px}
+h1{font:800 clamp(32px,6vw,52px)/1.05 Grandstander,cursive;margin:0;text-wrap:balance}
+.sub{margin:8px 0 22px;font-size:17px;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);padding:clamp(10px,2vw,20px);background:#5a3a22;border-radius:18px;box-shadow:inset 0 0 0 6px #6d4829,0 20px 40px #0006}
+@media(max-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.door{position:relative;aspect-ratio:1/1.15;border:0;border-radius:10px;cursor:pointer;font:800 clamp(24px,4.5vw,40px)/1 Grandstander,cursive;color:var(--cream);background:linear-gradient(160deg,var(--red),var(--red2));box-shadow:inset 0 -6px 0 #0003,inset 0 2px 0 #fff3,0 4px 0 #0004;transition:transform .2s;display:grid;place-items:center;padding:0}
+.door:nth-child(3n){background:linear-gradient(160deg,var(--cream),var(--cream2));color:var(--red2)}
+.door:nth-child(4n+1){background:linear-gradient(160deg,#2f7a55,#1f5c3f);color:var(--cream)}
+.door:hover:not(.locked){transform:translateY(-3px) rotate(-1deg)}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.door.today{box-shadow:0 0 0 4px var(--gold),0 0 22px var(--gold),inset 0 -6px 0 #0003}
+.door.locked{cursor:not-allowed;filter:saturate(.55) brightness(.8)}
+.door.locked::after{content:"";position:absolute;right:8px;bottom:8px;width:14px;height:14px;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v10a1 1 0 01-1 1H6a1 1 0 01-1-1V11a1 1 0 011-1h1zm2 0h6V7a3 3 0 00-6 0v3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v10a1 1 0 01-1 1H6a1 1 0 01-1-1V11a1 1 0 011-1h1zm2 0h6V7a3 3 0 00-6 0v3z'/%3E%3C/svg%3E") center/contain no-repeat}
+.door.open{background:repeating-linear-gradient(45deg,#3a2616 0 8px,#432c1a 8px 16px);color:var(--gold);box-shadow:inset 0 4px 10px #000a}
+.door .tag{position:absolute;left:0;right:0;bottom:7px;font:700 11px/1 Nunito,sans-serif;letter-spacing:.02em;opacity:.85}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;opacity:.85}
+.legend b{color:var(--gold)}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--card);color:var(--cardink);box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:#04140ccc}
+.mhead{background:var(--red);color:var(--cream);padding:18px 22px;display:flex;align-items:center;gap:14px}
+.mhead .n{font:800 44px/1 Grandstander,cursive}
+.mhead h2{font:800 22px/1.15 Grandstander,cursive;margin:0}
+.mhead small{display:block;font-size:13px;opacity:.85}
+.mbody{padding:20px 22px 24px;overflow:auto}
+.mbody p{margin:0 0 12px}
+.x{margin-left:auto;background:#0002;color:inherit;border:0;border-radius:50%;width:44px;height:44px;font-size:24px;cursor:pointer;flex:none}
+.vale{border:2px dashed var(--red);border-radius:14px;padding:16px 18px;margin:8px 0;background:light-dark(#fff3ef,#2a1a1a)}
+.vale .t{font:800 13px/1 Nunito;color:var(--red);text-transform:uppercase;letter-spacing:.06em}
+.vale .v{font:800 21px/1.25 Grandstander,cursive;margin-top:6px}
+.btn{font:800 16px Nunito,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff}
+.btn.alt{background:transparent;color:var(--cardink);box-shadow:inset 0 0 0 2px var(--muted)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opts{display:grid;gap:8px;margin:10px 0 4px}
+.opt{text-align:left;font:600 16px Nunito,sans-serif;min-height:44px;padding:10px 14px;border-radius:12px;border:2px solid light-dark(#d9d2c3,#3b4a40);background:transparent;color:inherit;cursor:pointer}
+.opt.ok{border-color:#2f9a5e;background:light-dark(#e4f6eb,#173826)}
+.opt.ko{border-color:var(--red);background:light-dark(#fde8e8,#3a1717)}
+.q{font-weight:800;margin-top:6px}.prog{font-size:14px;color:var(--muted)}
+.lights{display:flex;gap:10px;justify-content:center;margin:12px 0 16px;padding:14px;background:#111;border-radius:14px}
+.lights i{width:clamp(34px,10vw,52px);aspect-ratio:1;border-radius:50%;background:#2a2a2a;box-shadow:inset 0 3px 6px #000}
+.lights i.on{background:radial-gradient(circle at 40% 35%,#ff7a7a,#d40000);box-shadow:0 0 18px #f00}
+.big{font:800 34px/1.1 Grandstander,cursive;text-align:center;margin:8px 0}
+.center{text-align:center}
+.letters{font:800 clamp(26px,7vw,36px)/1.2 Grandstander,cursive;letter-spacing:.18em;text-align:center;margin:10px 0;color:var(--red)}
+input[type=text]{font:16px Nunito,sans-serif;width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:2px solid light-dark(#d9d2c3,#3b4a40);background:transparent;color:inherit;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.scratch{position:relative;height:170px;border-radius:14px;overflow:hidden;margin:10px 0;touch-action:none}
+.scratch .under{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:light-dark(#fff3ef,#2a1a1a);font:800 20px/1.3 Grandstander,cursive}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.letter{font-size:17px;line-height:1.65}
+.sign{font:800 20px Grandstander,cursive;text-align:right;color:var(--red)}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+footer{margin-top:22px;font-size:13px;opacity:.7}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.door{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <h1>El calendario de adviento de mi amor</h1>
+  <p class="sub" id="status"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="mt">
+  <div class="mhead"><span class="n" id="mn"></span><div><h2 id="mt"></h2><small id="mk"></small></div><button class="x" id="close" aria-label="Cerrar">&times;</button></div>
+  <div class="mbody" id="mb"></div>
+</dialog>
+
+<script>
+{
+const YEAR = 2026;
+const DAYS = [
+ {d:1,k:"Carta",t:"¡Empieza la cuenta atrás!",html:`<p class="letter">Hola, amor. Durante 24 días vas a tener una puerta nueva cada mañana: vales, retos, juegos y alguna que otra cursilada. Prohibido abrir las de días que no han llegado (aunque tampoco te va a dejar).</p><div class="vale"><div class="t">Vale por</div><div class="v">Ser tu ingeniera de carrera en tu próxima sesión de simulador: te canto los tiempos por radio como en la tele.</div></div>`},
+ {d:2,k:"Trivia",t:"Por la Horda (o la Alianza)",quiz:[
+   ["¿Cómo se llama la capital de la Horda en Kalimdor?",["Ventormenta","Orgrimmar","Forjaz","Darnassus"],1],
+   ["¿Quién acaba convertido en el Rey Exánime?",["Thrall","Illidan Tempestira","Arthas Menethil","Varian Wrynn"],2],
+   ["¿En qué año salió World of Warcraft por primera vez?",["2002","2004","2006","2008"],1]]},
+ {d:3,k:"Juego",t:"Salida de Fórmula 1",game:"lights"},
+ {d:4,k:"Vale",t:"Noche de ramen",html:`<p>Tu ninja favorito tenía claro cuál es la mejor comida del mundo.</p><div class="vale"><div class="t">Vale por</div><div class="v">Una noche de ramen casero estilo Ichiraku, preparado por mí, con todos los toppings que quieras.</div></div>`},
+ {d:5,k:"Trivia",t:"Modo ninja: activado",quiz:[
+   ["¿Qué bestia con cola lleva Naruto dentro?",["Shukaku, el de una cola","Kurama, el Zorro de Nueve Colas","Gyūki, el de ocho colas","Matatabi, la de dos colas"],1],
+   ["¿Quién es el sensei del Equipo 7?",["Jiraiya","Iruka","Kakashi Hatake","Asuma"],2],
+   ["¿Cuál es el gran sueño de Naruto?",["Ser Hokage","Ser el más rico de Konoha","Vencer a Gaara","Ser Sannin"],0]]},
+ {d:6,k:"Carta",t:"Seis cosas que me encantan de ti",html:`<ol class="letter"><li>Lo concentrado que te pones cuando corres en el simulador.</li><li>Que me expliques tus juegos con ilusión aunque yo me pierda a la mitad.</li><li>Cómo me haces reír cuando menos me lo espero.</li><li>Que siempre estás cuando te necesito.</li><li>Tu forma de picarte cuando pierdes (y de celebrar cuando ganas).</li><li>Que contigo los días normales son mis favoritos.</li></ol>`},
+ {d:7,k:"Trivia",t:"Bajando al sótano",quiz:[
+   ["¿Quién creó The Binding of Isaac?",["Toby Fox","Edmund McMillen","Eric Barone","Markus Persson"],1],
+   ["¿Con qué ataca Isaac por defecto?",["Con piedras","Con sus lágrimas","Con una espada","Con bombas"],1],
+   ["¿Qué hace el objeto Brimstone?",["Te da vuelo","Dispara un rayo de sangre cargado","Duplica tus corazones","Abre todas las puertas"],1]]},
+ {d:8,k:"Reto",t:"Hotlap navideño",html:`<p><b>La misión:</b> bate tu mejor tiempo en tu circuito favorito del simulador. Mándame captura del tiempo como prueba.</p><div class="vale"><div class="t">Premio si lo consigues</div><div class="v">Esta semana eliges tú la cena, sin rechistar.</div></div>`},
+ {d:9,k:"Vale",t:"Maratón ninja",html:`<div class="vale"><div class="t">Vale por</div><div class="v">Un maratón de Naruto con manta, palomitas y yo sin quejarme de los capítulos de relleno.</div></div>`},
+ {d:10,k:"Juego",t:"Letras revueltas",game:"scramble",words:["KONOHA","ORGRIMMAR","BRIMSTONE","VOLANTE"]},
+ {d:11,k:"Trivia",t:"Gasolina en las venas",quiz:[
+   ["¿Cuántas luces rojas se encienden en la salida de un Gran Premio de F1?",["Tres","Cuatro","Cinco","Seis"],2],
+   ["¿Qué apodo tiene el Nürburgring Nordschleife?",["El Infierno Verde","La Montaña Rusa","El Laberinto","La Curva Eterna"],0],
+   ["¿En qué circuito está la famosa curva Eau Rouge?",["Monza","Silverstone","Spa-Francorchamps","Suzuka"],2]]},
+ {d:12,k:"Vale",t:"Pit stop",html:`<p>Hasta los mejores pilotos necesitan entrar a boxes.</p><div class="vale"><div class="t">Vale por</div><div class="v">Un masaje "pit stop" de 15 minutos, cuando acabes la carrera.</div></div>`},
+ {d:13,k:"Reto",t:"Tour por Azeroth",html:`<p><b>La misión:</b> enséñame tu personaje de WoW y llévame a tu sitio favorito del juego. Tienes que contarme por qué te gusta.</p><div class="vale"><div class="t">Yo pongo</div><div class="v">Los snacks y toda mi atención (lo prometo).</div></div>`},
+ {d:14,k:"Carta",t:"Lo nuestro",html:`<p class="letter">Me gusta que seamos tan distintos en algunas cosas y tan iguales en lo importante. Me gusta verte jugar, aunque a veces no entienda nada, porque te veo feliz. Y me gusta que este calendario sea una excusa más para recordarte cada día lo mucho que te quiero.</p><p class="sign">Tuya</p>`},
+ {d:15,k:"Trivia",t:"Mezcla friki",quiz:[
+   ["¿Cómo se llama la aldea de Naruto?",["Suna","Kiri","Konoha","Kumo"],2],
+   ["¿De qué raza es Thrall?",["Trol","Orco","Tauren","No-muerto"],1],
+   ["¿Cómo se llama la expansión de Isaac que salió en 2021?",["Afterbirth","Rebirth","Repentance","Antibirth"],2],
+   ["¿Cuántas horas dura la carrera de Le Mans?",["12","24","6","48"],1]]},
+ {d:16,k:"Vale",t:"Buenos días",html:`<div class="vale"><div class="t">Vale por</div><div class="v">Un desayuno en la cama, el día que tú elijas.</div></div>`},
+ {d:17,k:"Juego",t:"Rasca y gana",game:"scratch",prize:"Una tarde entera de juego sin interrupciones, y yo te llevo la merienda."},
+ {d:18,k:"Vale",t:"Cita sorpresa",html:`<div class="vale"><div class="t">Vale por</div><div class="v">Una cita sorpresa: yo lo organizo todo, tú solo tienes que aparecer.</div></div>`},
+ {d:19,k:"Reto",t:"Run del día",html:`<p><b>La misión:</b> gana una partida de Isaac con un personaje que casi nunca uses.</p><div class="vale"><div class="t">Premio si lo consigues</div><div class="v">Un beso por cada jefe que hayas derrotado.</div></div>`},
+ {d:20,k:"Vale",t:"Comodín",html:`<div class="vale"><div class="t">Vale por</div><div class="v">Un comodín anti-enfado: lo enseñas y la discusión se acaba con un abrazo.</div></div><p class="note">Uso único. No acumulable. Elige bien el momento.</p>`},
+ {d:21,k:"Juego",t:"Elige tu premio",game:"choose",choices:["Noche de peli que eliges tú (sin vetos)","Yo juego contigo a lo que tú quieras, toda la noche"]},
+ {d:22,k:"Reto",t:"Setup navideño",html:`<p><b>La misión:</b> decora tu setup de juego con algo navideño (vale un gorrito en el volante) y mándame una foto.</p><div class="vale"><div class="t">Premio</div><div class="v">Galletas caseras para tu próxima sesión.</div></div>`},
+ {d:23,k:"Juego",t:"Letras revueltas 2",game:"scramble",words:["KURAMA","AZEROTH","PITLANE","MUERDAGO"]},
+ {d:24,k:"Carta",t:"Nochebuena",html:`<p class="letter">Amor, has llegado a la última puerta. Gracias por ser mi persona favorita este año, por las risas, por la paciencia y por todos los ratos juntos. Ojalá vengan muchas más navidades contigo.</p><div class="vale"><div class="t">Gran premio final</div><div class="v">Un abrazo infinito y lo que te espera debajo del árbol.</div></div><p class="sign">Feliz Navidad. Te quiero.</p>`}
+];
+const ORDER = [7,14,2,19,11,23,4,16,9,1,21,13,18,6,24,3,10,15,22,12,5,20,8,17];
+
+const preview = location.hash === "#prueba";
+const now = new Date();
+const today = (now.getFullYear()===YEAR && now.getMonth()===11) ? now.getDate() : (now.getFullYear()>YEAR ? 99 : 0);
+const unlocked = d => preview || d <= today;
+const store = {get(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let opened = store.get("kevin-opened",[]);
+
+const grid=document.getElementById("grid"), dlg=document.getElementById("dlg"), mb=document.getElementById("mb");
+const status=document.getElementById("status");
+function setStatus(){
+  if(preview) status.textContent="Modo prueba: todas las puertas abiertas para revisar.";
+  else if(today===0){const start=new Date(YEAR,11,1);const n=Math.ceil((start-now)/864e5);status.textContent=n>0?`Faltan ${n} ${n===1?"día":"días"} para abrir la primera puerta.`:"¡La primera puerta ya está lista!"}
+  else if(today<=24) status.textContent=`Hoy es ${today} de diciembre: ${opened.includes(today)?"ya has abierto la puerta de hoy.":"tienes una puerta nueva esperándote."}`;
+  else status.textContent="Ya pasó Nochebuena, pero puedes volver a abrir todas las puertas.";
+}
+function render(){
+  grid.innerHTML=ORDER.map(d=>{const day=DAYS[d-1];const cls=["door",!unlocked(d)?"locked":"",opened.includes(d)?"open":"",d===today&&!preview?"today":""].join(" ");
+    return `<button class="${cls}" data-d="${d}" aria-label="Día ${d}${unlocked(d)?"":" (bloqueado)"}">${d}${opened.includes(d)?`<span class="tag">${day.k}</span>`:""}</button>`}).join("");
+  setStatus();
+}
+grid.addEventListener("click",e=>{const b=e.target.closest(".door");if(!b)return;const d=+b.dataset.d;
+  if(!unlocked(d)){b.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:250});return}
+  if(!opened.includes(d)){opened.push(d);store.set("kevin-opened",opened)}
+  openDay(DAYS[d-1]);render();});
+document.getElementById("close").onclick=()=>dlg.close();
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener("close",()=>{clearTimeout(lt);lt=null});
+
+function openDay(day){
+  document.getElementById("mn").textContent=day.d;
+  document.getElementById("mt").textContent=day.t;
+  document.getElementById("mk").textContent=day.k+" · "+day.d+" de diciembre";
+  mb.innerHTML="";
+  if(day.html) mb.innerHTML=day.html;
+  else if(day.quiz) quiz(day.quiz);
+  else if(day.game==="lights") lights();
+  else if(day.game==="scramble") scramble(day.words);
+  else if(day.game==="scratch") scratch(day.prize);
+  else if(day.game==="choose") choose(day);
+  dlg.showModal();
+}
+
+function quiz(qs){
+  let i=0,score=0;
+  const step=()=>{
+    if(i>=qs.length){const all=score===qs.length;mb.innerHTML=`<p class="big">${score} / ${qs.length}</p><p class="center">${all?"Pleno. Eres un auténtico experto.":score>=qs.length/2?"Nada mal. Te mereces un beso igualmente.":"Hay que repasar... pero el beso te lo doy igual."}</p><div class="row" style="justify-content:center"><button class="btn alt" id="again">Repetir</button></div>`;document.getElementById("again").onclick=()=>{i=0;score=0;step()};return}
+    const [q,o,c]=qs[i];
+    mb.innerHTML=`<div class="prog">Pregunta ${i+1} de ${qs.length}</div><p class="q">${q}</p><div class="opts">${o.map((t,j)=>`<button class="opt" data-j="${j}">${t}</button>`).join("")}</div><div id="nx"></div>`;
+    mb.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const j=+b.dataset.j;mb.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.j===c)x.classList.add("ok")});
+      if(j===c)score++;else b.classList.add("ko");
+      const nx=document.getElementById("nx");nx.innerHTML=`<button class="btn" style="margin-top:10px">${i+1<qs.length?"Siguiente":"Ver resultado"}</button>`;nx.firstChild.onclick=()=>{i++;step()};nx.firstChild.focus();
+    });
+  };step();
+}
+
+let lt=null;
+function lights(){
+  const best=store.get("kevin-best",null);
+  mb.innerHTML=`<p>Las cinco luces se encienden una a una. Cuando se apaguen todas, pulsa lo más rápido que puedas. Si pulsas antes: salida en falso.</p><div class="lights">${"<i></i>".repeat(5)}</div><p class="big" id="res">Preparado</p><p class="center prog" id="best">${best?`Tu mejor reacción: ${best} ms`:"Aún sin récord"}</p><div class="row" style="justify-content:center"><button class="btn" id="go">Empezar</button></div>`;
+  const L=[...mb.querySelectorAll(".lights i")],res=document.getElementById("res"),go=document.getElementById("go");
+  let state="idle",t0=0;
+  go.onclick=()=>{
+    if(state==="idle"){state="arming";go.textContent="¡Acelera!";res.textContent="...";L.forEach(x=>x.classList.remove("on"));let n=0;
+      const on=()=>{L[n].classList.add("on");n++;if(n<5)lt=setTimeout(on,800);else lt=setTimeout(()=>{L.forEach(x=>x.classList.remove("on"));t0=performance.now();state="go"},700+Math.random()*2300)};lt=setTimeout(on,600);}
+    else if(state==="arming"){clearTimeout(lt);state="idle";res.textContent="Salida en falso";go.textContent="Reintentar";L.forEach(x=>x.classList.remove("on"))}
+    else if(state==="go"){const ms=Math.round(performance.now()-t0);state="idle";res.textContent=ms+" ms";go.textContent="Otra vez";
+      const b=store.get("kevin-best",null);if(!b||ms<b){store.set("kevin-best",ms);document.getElementById("best").textContent=`Nuevo récord: ${ms} ms`}}
+  };
+}
+
+function shuffle(w){let a=w.split(""),s;do{s=[...a].sort(()=>Math.random()-.5).join("")}while(s===w);return s}
+function scramble(words){
+  let i=0,ok=0;
+  const step=()=>{
+    if(i>=words.length){mb.innerHTML=`<p class="big">${ok} / ${words.length}</p><p class="center">${ok===words.length?"Todas a la primera. Impresionante.":"Bien jugado. Mañana más."}</p>`;return}
+    const w=words[i];
+    mb.innerHTML=`<div class="prog">Palabra ${i+1} de ${words.length}</div><p>Ordena las letras. Todas tienen que ver con tus cosas.</p><div class="letters">${shuffle(w)}</div><input type="text" id="ans" autocomplete="off" aria-label="Tu respuesta"><p id="fb" class="prog"></p><div class="row"><button class="btn" id="chk">Comprobar</button><button class="btn alt" id="rev">Rendirse</button></div>`;
+    const ans=document.getElementById("ans"),fb=document.getElementById("fb");ans.focus();
+    const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/\s/g,"");
+    const check=()=>{if(norm(ans.value)===w){ok++;fb.textContent="¡Correcto!";setTimeout(()=>{i++;step()},700)}else fb.textContent="Casi... prueba otra vez."};
+    document.getElementById("chk").onclick=check;ans.onkeydown=e=>{if(e.key==="Enter")check()};
+    document.getElementById("rev").onclick=()=>{fb.textContent="Era: "+w;setTimeout(()=>{i++;step()},1400)};
+  };step();
+}
+
+function scratch(prize){
+  mb.innerHTML=`<p>Rasca con el dedo o el ratón para descubrir tu premio.</p><div class="scratch"><div class="under"><div><div class="vale" style="border:0;background:none;padding:0"><div class="t">Has ganado</div></div>${prize}</div></div><canvas></canvas></div>`;
+  const cv=mb.querySelector("canvas"),box=cv.parentElement;
+  requestAnimationFrame(()=>{
+    const W=box.clientWidth,H=box.clientHeight,r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;const c=cv.getContext("2d");c.scale(r,r);
+    const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#e9b93a");g.addColorStop(.5,"#f8dc80");g.addColorStop(1,"#c9962a");c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle="#7a5a12";c.font="800 26px Grandstander, cursive";c.textAlign="center";c.textBaseline="middle";c.fillText("Rasca aquí",W/2,H/2);
+    c.globalCompositeOperation="destination-out";let down=false,n=0;
+    const at=e=>{const b=cv.getBoundingClientRect();c.beginPath();c.arc(e.clientX-b.left,e.clientY-b.top,22,0,7);c.fill();if(++n>60){n=0;const d=c.getImageData(0,0,cv.width,cv.height).data;let clr=0;for(let k=3;k<d.length;k+=64)if(d[k]===0)clr++;if(clr/(d.length/64)>.5)cv.animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"}).onfinish=()=>cv.remove()}};
+    cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);at(e)};cv.onpointermove=e=>{if(down)at(e)};cv.onpointerup=()=>down=false;
+  });
+}
+
+function choose(day){
+  const key="kevin-choice";const prev=store.get(key,null);
+  const show=j=>{mb.innerHTML=`<p>Has elegido:</p><div class="vale"><div class="t">Vale por</div><div class="v">${day.choices[j]}</div></div><p class="note">Elección tomada. Sin cambios (bueno, si me lo pides bonito...).</p>`};
+  if(prev!==null)return show(prev);
+  mb.innerHTML=`<p>Hoy decides tú. Solo puedes quedarte con uno:</p><div class="opts">${day.choices.map((t,j)=>`<button class="opt" data-j="${j}">${t}</button>`).join("")}</div>`;
+  mb.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{store.set(key,+b.dataset.j);show(+b.dataset.j)});
+}
+
+/* nieve */
+const sc=document.getElementById("snow"),sx=sc.getContext("2d");let fl=[];
+const size=()=>{sc.width=innerWidth;sc.height=innerHeight;fl=Array.from({length:Math.min(140,innerWidth/8)},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:1+Math.random()*2.6,v:.3+Math.random()*.9,w:Math.random()*6}))};
+const snowRO=new ResizeObserver(size);snowRO.observe(document.body);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const tick=()=>{sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle="rgba(255,255,255,.8)";for(const f of fl){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}requestAnimationFrame(tick)};tick()}
+
+addEventListener("hashchange",()=>location.reload());
+render();
+}
+</script>
+</body>
+</html>
